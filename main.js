@@ -5,6 +5,9 @@ var THEME_KEYS = ["bg", "accent", "border", "heading"];
 var bankTheme = null;
 var userTheme = loadUserTheme();
 
+var currentBankIndex = 0;
+var messageTimer;
+
 // String -> 32-bit number (xmur3 hash)
 function hashSeed(str) {
   var h = 1779033703 ^ str.length;
@@ -157,10 +160,18 @@ function showError(err) {
   document.getElementById("title").textContent = "Could not load bank";
 }
 
+function showMessage(text) {
+  var el = document.getElementById("message");
+  el.textContent = text;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(function() { el.textContent = ""; }, 4000);
+}
+
 var latest = 0;
 async function loadCard(seed, resetColors) {
   seed = String(seed).trim().toLowerCase();
   var select = document.getElementById("bank");
+  var index = select.selectedIndex;
   var entry = banks[select.selectedIndex];
   var ticket = ++latest;
   var cells;
@@ -170,6 +181,7 @@ async function loadCard(seed, resetColors) {
     return showError(err);
   }
   if (ticket !== latest) return;   // a newer request superseded this one
+  currentBankIndex = index;
   bankTheme = entry.theme || null;
   if (resetColors) { 
     userTheme = {}; 
@@ -184,10 +196,23 @@ async function loadCard(seed, resetColors) {
 }
 
 function onBankChange() {
+  var select = document.getElementById("bank");
+  if (hasMarks() && !confirm("Switching banks will clear your marks and reset your colors. Continue?")) {
+    select.selectedIndex = currentBankIndex;   // undo the dropdown change
+    return;
+  }
   loadCard(randomSeed(), true);
 }
 
+function hasMarks() {
+  return document.querySelector(".grid input:checked") !== null;
+}
+
 function newCard() {
+  if (hasMarks()) {
+    showMessage("Clear your marks first (Reset Card), then generate a new card.");
+    return;
+  }
   loadCard(randomSeed());
 }
 

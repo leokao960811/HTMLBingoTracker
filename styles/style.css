@@ -32,6 +32,12 @@ h1 {
   margin-bottom: 0.5rem;
   font-size: clamp(1.1rem, 5vw, 2rem);
 }
+#message {
+  min-height: 1.5em;
+  margin: 0.5rem 1rem;
+  text-align: center;
+  color: var(--heading);
+}
 .letters {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
