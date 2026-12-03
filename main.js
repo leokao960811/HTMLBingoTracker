@@ -148,9 +148,9 @@ async function cellsFor(entry, rand) {
     if (!Array.isArray(data.phrases) || data.phrases.length < 24) {
       throw new Error(entry.file + " needs at least 24 phrases");
     }
-    cache[entry.id] = data.phrases;
+    cache[entry.id] = data;
   }
-  var picked = shuffle(cache[entry.id].slice(), rand).slice(0, 24);
+  var picked = shuffle(cache[entry.id].phrases.slice(), rand).slice(0, 24);
   picked.splice(12, 0, null);
   return picked;
 }
@@ -165,6 +165,11 @@ function showMessage(text) {
   el.textContent = text;
   clearTimeout(messageTimer);
   messageTimer = setTimeout(function() { el.textContent = ""; }, 4000);
+}
+
+function showInfo(info) {
+  var credits = document.getElementById("credits");
+  credits.textContent = info.credits || "";
 }
 
 var latest = 0;
@@ -183,6 +188,7 @@ async function loadCard(seed, resetColors) {
   if (ticket !== latest) return;   // a newer request superseded this one
   currentBankIndex = index;
   bankTheme = entry.theme || null;
+  showInfo(cache[entry.id] || entry);
   if (resetColors) { 
     userTheme = {}; 
     saveUserTheme(); 

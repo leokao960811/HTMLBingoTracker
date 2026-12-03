@@ -38,6 +38,12 @@ h1 {
   text-align: center;
   color: var(--heading);
 }
+#credits {
+  margin: 1rem auto 0;
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
 .letters {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
